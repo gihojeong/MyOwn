@@ -6,7 +6,7 @@ HBM vs CDM: ESD 전류 → 필라멘트 발열 → 액상 Co 이동(확산 + 전
 계산 흐름
  1) 펄스 전류 (이중지수 근사)
       HBM : JS-001, 피크 V/1500 Ω, τr 2 ns, τd 150 ns
-      CDM : JS-002, 피크 수 A, 상승 < 0.25 ns, 폭 약 0.5–1 ns → τr 0.1 ns, τd 0.4 ns
+      CDM : JS-002, 500 V 소형 검증모듈 피크 약 8.3 A, FWHM ≥ 0.5 ns → τr 0.1 ns, τd 0.45 ns (FWHM ≈ 0.55 ns)
     필라멘트 분담 I_f = f · I_pulse,  발열 P = I_f · V_hold
  2) 온도: 반무한 Si 표면 반구 열원(반지름 a)의 계단 응답 (Carslaw & Jaeger)
       G(t) = erfc(a / 2√(αt)) / (2π k0 a),  U(t) = T0 + Σ dP(τ) G(t−τ)   (Duhamel)
@@ -20,16 +20,21 @@ HBM vs CDM: ESD 전류 → 필라멘트 발열 → 액상 Co 이동(확산 + 전
 
 파라미터 출처 등급: [V] 원문 서지 확인 [P] 2차 문헌 확인 [U] 미확인 [A] 가정
  JS-001 HBM 파형 (ANSI/ESDA/JEDEC JS-001)                                   [V]
- JS-002 CDM 파형 (ANSI/ESDA/JEDEC JS-002). 피크 5 A@TC500은 대략값, 표 대조 필요 [A/U]
+ JS-002 CDM: FWHM 최소 500 ps (ADI Analog Dialogue, JS-002 해설) [P];
+   500 V 소형 검증모듈 피크 약 8.3 A (Industry Council on ESD, White Paper 2 rev3.0, 2021) [P]
  Wunsch & Bell, IEEE TNS 15, 244 (1968) — 펄스 발열 파괴 모델                [V]
  Carslaw & Jaeger, Conduction of Heat in Solids (1959) — 열원 해              [V]
  k(T): Glassbrenner & Slack, Phys. Rev. 134, A1058 (1964); n=1.3 멱함수 근사   [V]/[A]
  k_liq 0.56 W/cm·K: Yamasue et al., J. Cryst. Growth (2002)                   [U]
- T_mp 1687 K: CRC Handbook                                                     [V]
+ T_mp 1687 K, Si 끓는점 T_b 3538 K (3265 °C): CRC Handbook                          [V]
+   (상한 전 온도가 T_b를 넘으면 기화 → void 예상으로 판정)
  ρ_liq 72 µΩ·cm: Sasaki et al., JJAP 34, 3426 (1995)                           [P]
  T_eu 1532 K(1259 °C), 77.5 at% Si: Ishida et al., J. Phase Equilib. 12, 578 (1991)
    (조성 [V], 온도는 US 4,755,256 [P])
- D_liq 1e-4 cm²/s: Kodera, JJAP 2, 212 (1963) Si 융액 내 도펀트 값으로 대체     [U]
+ D_liq: Si 융액 내 불순물 측정값 1.5e-4–3.9e-4 cm²/s
+   (B 1.46e-8 m²/s, P 2.8–3.9e-8 m²/s @1450–1550 °C: Metall. Mater. Trans. B (2025),
+   doi:10.1007/s11663-025-03511-0 [P]; Kodera, JJAP 2, 212 (1963) [V]; Garandet 재평가 [P])
+   Co 고유값은 없음 → 기본 1e-4, 민감도 스윕 1e-4–4e-4
  Z*, a, f, V_hold, L_SD: 데이터 없음 → 가정, 실측/설계값으로 교체               [A]
 """
 import json
@@ -40,12 +45,12 @@ KB = 8.617333e-5  # eV/K
 
 BASE = dict(
     T0=300.0, k0=1.48, n_k=1.3, alpha=0.3, k_liq=0.56, T_mp=1687.0, T_eu=1532.0,
-    T_cap=3000.0, rho_liq=72e-6, D_liq=1e-4, Zstar=5.0, a=50e-7, V_hold=5.0,
+    T_cap=3000.0, T_boil=3538.0, rho_liq=72e-6, D_liq=1e-4, Zstar=5.0, a=50e-7, V_hold=5.0,
     c_eds=0.03, L_SD=50.0,  # nm, 소스 CoSi2 끝 ~ 드레인 CoSi2 끝
 )
 MODES = {
     "HBM": dict(label="HBM 2 kV", I_pk=2000 / 1500, tau_r=2e-9, tau_d=150e-9, t_end=600e-9, dt=50e-12, f=0.005),
-    "CDM": dict(label="CDM 500 V", I_pk=5.0, tau_r=0.1e-9, tau_d=0.4e-9, t_end=6e-9, dt=1e-12, f=0.005),
+    "CDM": dict(label="CDM 500 V", I_pk=8.3, tau_r=0.1e-9, tau_d=0.45e-9, t_end=30e-9, dt=5e-12, f=0.005),
 }
 _erfc = np.frompyfunc(math.erfc, 1, 1)
 
@@ -67,6 +72,7 @@ def temperature(P, t, p):
     s = U <= U_mp
     T[s] = T0 * (1 - m * (U[s] - T0) / T0) ** (-1 / m)
     T[~s] = p["T_mp"] + (U[~s] - U_mp) * k0 / p["k_liq"]
+    temperature.raw_max = float(T.max())  # 상한 적용 전 최고 온도
     return np.minimum(T, p["T_cap"])
 
 
@@ -113,7 +119,8 @@ def simulate(mode, I_f_pk=None, p=BASE):
     Dt = np.cumsum(D) * m["dt"]
     X = np.cumsum(v) * m["dt"]
     return dict(t=t, I=I, P=P, T=T, liq=liq, Dt=Dt, X=X, I_f_pk=I_f_pk,
-                t_liq=liq.sum() * m["dt"], T_pk=T.max(),
+                t_liq=liq.sum() * m["dt"], T_pk=T.max(), T_raw_pk=temperature.raw_max,
+                vapor=temperature.raw_max >= p["T_boil"],
                 front=front(Dt[-1], X[-1], p["c_eds"]))
 
 
