@@ -1,0 +1,429 @@
+{
+ "geometry": {
+  "mip": [
+   50.0,
+   58.0
+  ],
+  "sawn": [
+   50.5,
+   58.5
+  ],
+  "gpu": [
+   26.0,
+   28.0
+  ],
+  "hbm": [
+   11.0,
+   11.0
+  ],
+  "gpuT": 0.75,
+  "hbmT": 0.72,
+  "zIp": 0.09,
+  "zChip": 0.13,
+  "zMoldTop": 0.98,
+  "zGrind": 0.845,
+  "sites_per_wafer": 12
+ },
+ "placement_dynamic": [
+  {
+   "die": "GPU0",
+   "resid_um": 4.853298373361314,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {}
+  },
+  {
+   "die": "GPU1",
+   "resid_um": 4.853298373361314,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 1000.0,
+    "collet-GPU0": 1099.9999999999995,
+    "body-GPU0": 500.0
+   }
+  },
+  {
+   "die": "HBM2",
+   "resid_um": 4.853298373362236,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 995.399184129937,
+    "collet-GPU0": 1096.519862226172,
+    "body-GPU0": 469.9999999999998,
+    "die-GPU1": 15750.0,
+    "collet-GPU1": 15850.000000000002,
+    "body-GPU1": 13750.0
+   }
+  },
+  {
+   "die": "HBM3",
+   "resid_um": 4.853298373362236,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 995.399184129937,
+    "collet-GPU0": 1096.519862226172,
+    "body-GPU0": 469.9999999999998,
+    "die-GPU1": 3250.0,
+    "collet-GPU1": 3350.0000000000014,
+    "body-GPU1": 1250.0,
+    "die-HBM2": 1500.0,
+    "collet-HBM2": 1599.9999999999995,
+    "body-HBM2": 499.99999999999943
+   }
+  },
+  {
+   "die": "HBM4",
+   "resid_um": 4.853298373362236,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 3250.0,
+    "collet-GPU0": 3350.0000000000014,
+    "body-GPU0": 1250.0,
+    "die-GPU1": 995.399184129937,
+    "collet-GPU1": 1096.519862226172,
+    "body-GPU1": 469.9999999999998,
+    "die-HBM2": 18000.0,
+    "collet-HBM2": 18100.0,
+    "body-HBM2": 16000.0,
+    "die-HBM3": 5500.0,
+    "collet-HBM3": 5600.0,
+    "body-HBM3": 3500.0
+   }
+  },
+  {
+   "die": "HBM5",
+   "resid_um": 4.853298373362236,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 15750.0,
+    "collet-GPU0": 15850.000000000002,
+    "body-GPU0": 13750.0,
+    "die-GPU1": 995.399184129937,
+    "collet-GPU1": 1096.519862226172,
+    "body-GPU1": 469.9999999999998,
+    "die-HBM2": 30500.0,
+    "collet-HBM2": 30600.0,
+    "body-HBM2": 28500.0,
+    "die-HBM3": 18000.0,
+    "collet-HBM3": 18100.0,
+    "body-HBM3": 16000.0,
+    "die-HBM4": 1500.0,
+    "collet-HBM4": 1599.9999999999995,
+    "body-HBM4": 499.99999999999943
+   }
+  },
+  {
+   "die": "HBM6",
+   "resid_um": 4.853298373362236,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 985.1010404899441,
+    "collet-GPU0": 1086.2441536325011,
+    "body-GPU0": 469.9999999999998,
+    "die-GPU1": 15750.0,
+    "collet-GPU1": 15850.000000000002,
+    "body-GPU1": 13750.0,
+    "die-HBM2": 1279.9999999999998,
+    "collet-HBM2": 1999.9999999999995,
+    "body-HBM2": 2499.9999999999995,
+    "die-HBM3": 1500.0,
+    "collet-HBM3": 1999.9999999999995,
+    "body-HBM3": 2499.9999999999995,
+    "die-HBM4": 18000.0,
+    "collet-HBM4": 18100.0,
+    "body-HBM4": 16000.0,
+    "die-HBM5": 30500.0,
+    "collet-HBM5": 30600.0,
+    "body-HBM5": 28500.0
+   }
+  },
+  {
+   "die": "HBM7",
+   "resid_um": 4.853298373362236,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 985.1010404899441,
+    "collet-GPU0": 1086.2441536325011,
+    "body-GPU0": 469.9999999999998,
+    "die-GPU1": 3250.0,
+    "collet-GPU1": 3350.0000000000014,
+    "body-GPU1": 1250.0,
+    "die-HBM2": 1500.0,
+    "collet-HBM2": 1999.9999999999995,
+    "body-HBM2": 2499.9999999999995,
+    "die-HBM3": 1279.9999999999998,
+    "collet-HBM3": 1999.9999999999995,
+    "body-HBM3": 2499.9999999999995,
+    "die-HBM4": 5500.0,
+    "collet-HBM4": 5600.0,
+    "body-HBM4": 3500.0,
+    "die-HBM5": 18000.0,
+    "collet-HBM5": 18100.0,
+    "body-HBM5": 16000.0,
+    "die-HBM6": 1500.0,
+    "collet-HBM6": 1599.9999999999995,
+    "body-HBM6": 499.99999999999943
+   }
+  },
+  {
+   "die": "HBM8",
+   "resid_um": 4.853298373362236,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 3250.0,
+    "collet-GPU0": 3350.0000000000014,
+    "body-GPU0": 1250.0,
+    "die-GPU1": 985.1010404899441,
+    "collet-GPU1": 1086.2441536325011,
+    "body-GPU1": 469.9999999999998,
+    "die-HBM2": 18000.0,
+    "collet-HBM2": 18100.0,
+    "body-HBM2": 16000.0,
+    "die-HBM3": 5500.0,
+    "collet-HBM3": 5600.0,
+    "body-HBM3": 3500.0,
+    "die-HBM4": 1279.9999999999998,
+    "collet-HBM4": 1999.9999999999995,
+    "body-HBM4": 2499.9999999999995,
+    "die-HBM5": 1500.0,
+    "collet-HBM5": 1999.9999999999995,
+    "body-HBM5": 2499.9999999999995,
+    "die-HBM6": 18000.0,
+    "collet-HBM6": 18100.0,
+    "body-HBM6": 16000.0,
+    "die-HBM7": 5500.0,
+    "collet-HBM7": 5600.0,
+    "body-HBM7": 3500.0
+   }
+  },
+  {
+   "die": "HBM9",
+   "resid_um": 4.853298373362236,
+   "vib_peak_um": 134.1102393368629,
+   "acc_peak_g": 1.7643909102622972,
+   "t_contact": 0.33,
+   "min_clear_um": {
+    "die-GPU0": 15750.0,
+    "collet-GPU0": 15850.000000000002,
+    "body-GPU0": 13750.0,
+    "die-GPU1": 985.1010404899441,
+    "collet-GPU1": 1086.2441536325011,
+    "body-GPU1": 469.9999999999998,
+    "die-HBM2": 30500.0,
+    "collet-HBM2": 30600.0,
+    "body-HBM2": 28500.0,
+    "die-HBM3": 18000.0,
+    "collet-HBM3": 18100.0,
+    "body-HBM3": 16000.0,
+    "die-HBM4": 1500.0,
+    "collet-HBM4": 1999.9999999999995,
+    "body-HBM4": 2499.9999999999995,
+    "die-HBM5": 1279.9999999999998,
+    "collet-HBM5": 1999.9999999999995,
+    "body-HBM5": 2499.9999999999995,
+    "die-HBM6": 30500.0,
+    "collet-HBM6": 30600.0,
+    "body-HBM6": 28500.0,
+    "die-HBM7": 18000.0,
+    "collet-HBM7": 18100.0,
+    "body-HBM7": 16000.0,
+    "die-HBM8": 1500.0,
+    "collet-HBM8": 1599.9999999999995,
+    "body-HBM8": 499.99999999999943
+   }
+  }
+ ],
+ "placement_mc": {
+  "GPU:die-GPU": {
+   "min_um": 986.3974253715763,
+   "p1e-4_um": 987.4601139536327,
+   "p_collision": 0.0
+  },
+  "GPU:collet-GPU": {
+   "min_um": 1086.4743929556173,
+   "p1e-4_um": 1087.6902556141647,
+   "p_collision": 0.0
+  },
+  "GPU:body-GPU": {
+   "min_um": 480.8112263430135,
+   "p1e-4_um": 483.0479833773941,
+   "p_collision": 0.0
+  },
+  "HBM:die-GPU": {
+   "min_um": 987.022234695102,
+   "p1e-4_um": 987.320803324528,
+   "p_collision": 0.0
+  },
+  "HBM:collet-GPU": {
+   "min_um": 1087.0257709706,
+   "p1e-4_um": 1087.4395552674873,
+   "p_collision": 0.0
+  },
+  "HBM:body-GPU": {
+   "min_um": 450.76210628107475,
+   "p1e-4_um": 451.42061046056006,
+   "p_collision": 0.0
+  },
+  "HBM:die-HBM": {
+   "min_um": 1486.9470902725404,
+   "p1e-4_um": 1487.7278658951866,
+   "p_collision": 0.0
+  },
+  "HBM:collet-HBM": {
+   "min_um": 1586.9720357097074,
+   "p1e-4_um": 1587.7525074367802,
+   "p_collision": 0.0
+  },
+  "HBM:body-HBM": {
+   "min_um": 477.9099161169171,
+   "p1e-4_um": 478.9408093116123,
+   "p_collision": 0.0
+  }
+ },
+ "mold_grind_hbm": {
+  "film_clear_min_um": 76.12123270493554,
+  "removed_mean_um": 4.996049514563594,
+  "removed_min_um": -13.386944751037188,
+  "removed_max_um": 22.070603040040382,
+  "p_unexposed": 0.09209895833333333,
+  "p_overground": 0.0
+ },
+ "mold_grind_gpu": {
+  "film_clear_min_um": 53.74616259277221,
+  "removed_mean_um": 35.00411802369752,
+  "removed_min_um": 23.927110808445896,
+  "removed_max_um": 46.88972991550977,
+  "p_unexposed": 0.0,
+  "p_overground": null
+ },
+ "saw": {
+  "x": {
+   "die": "hbm",
+   "die_edge": 25.0,
+   "kerf_nom": 25.25,
+   "clr_nom": 0.23,
+   "clr_min": 0.2119259223172665,
+   "p_hit": 0.0,
+   "mip_edge_margin": 0.0
+  },
+  "y": {
+   "die": "gpu",
+   "die_edge": 28.5,
+   "kerf_nom": 29.25,
+   "clr_nom": 0.73,
+   "clr_min": 0.7066301928950582,
+   "p_hit": 0.0,
+   "mip_edge_margin": 0.5
+  },
+  "flange": {
+   "cut_depth": 0.875,
+   "expo": 1.2,
+   "clr": 0.32499999999999996
+  },
+  "sawn_size": [
+   50.5,
+   58.5
+  ]
+ },
+ "sip": {
+  "lat_min": 1.2154158222603826,
+  "lat_nom": 1.25,
+  "body_clear": 1.375,
+  "mipH": 0.845,
+  "z_mip_top": 3.425
+ },
+ "bvh": {
+  "nominal_hits": [],
+  "negative_control_tip10um_GPUfirst": [
+   [
+    "HBM2",
+    "body",
+    "GPU0"
+   ],
+   [
+    "HBM3",
+    "body",
+    "GPU0"
+   ],
+   [
+    "HBM4",
+    "body",
+    "GPU1"
+   ],
+   [
+    "HBM5",
+    "body",
+    "GPU1"
+   ],
+   [
+    "HBM6",
+    "body",
+    "GPU0"
+   ],
+   [
+    "HBM7",
+    "body",
+    "GPU0"
+   ],
+   [
+    "HBM8",
+    "body",
+    "GPU1"
+   ],
+   [
+    "HBM9",
+    "body",
+    "GPU1"
+   ]
+  ],
+  "negative_control_tip10um_HBMfirst": []
+ },
+ "sweep_tip_crit_mm": {
+  "gpu->hbm hbmT=0.72": 0.05,
+  "gpu->hbm hbmT=0.775": 0.025,
+  "hbm->gpu hbmT=0.72": 0.025,
+  "hbm->gpu hbmT=0.775": 0.05
+ },
+ "sweep_gap_crit_mm": 0.02,
+ "assumed_params": {
+  "collet_inset": 0.1,
+  "tip_h": 0.5,
+  "body_over": 2.0,
+  "body_h": 6.0,
+  "T_xy": 0.2,
+  "zeta": 0.7,
+  "t_wait": 0.02,
+  "s_xy": 0.002,
+  "s_th": 8.726646259971648e-05,
+  "s_tilt": 0.00017453292519943296,
+  "s_hT_hbm": 0.0033,
+  "s_hT_gpu": 0.0017,
+  "bow": 0.04,
+  "overgrind": 0.005,
+  "s_grind": 0.0015,
+  "blade_w": 0.3,
+  "blade_expo": 1.2,
+  "s_idx": 0.003,
+  "cap_keep": 1.5,
+  "wn_Hz": 25.0,
+  "ws_Hz": 59.99999999999999,
+  "zs": 0.02
+ }
+}
