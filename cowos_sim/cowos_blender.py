@@ -156,7 +156,7 @@ try:
     from matplotlib import font_manager
     font_manager.fontManager.addfont(KO); plt.rcParams['font.family'] = font_manager.FontProperties(fname=KO).get_name()
     C1, C2, C3, C4_, CRIT, INK, SUB = '#257de0', '#f47230', '#00b894', '#6a4ce2', '#d03b3b', '#191919', '#666666'
-    plt.rcParams.update({'font.size': 10, 'axes.edgecolor': '#bbbbbb', 'axes.labelcolor': INK, 'xtick.color': SUB, 'ytick.color': SUB,
+    plt.rcParams.update({'axes.unicode_minus': False, 'font.size': 10, 'axes.edgecolor': '#bbbbbb', 'axes.labelcolor': INK, 'xtick.color': SUB, 'ytick.color': SUB,
                          'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.color': '#eeeeee', 'axes.unicode_minus': False})
     fig, ax = plt.subplots(2, 3, figsize=(15, 9), dpi=120)
     for a, s in zip(ax.ravel(), C.STAGES):
