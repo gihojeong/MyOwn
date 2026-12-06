@@ -1,115 +1,175 @@
-# CoWoS-L MIP 공정 — Blender 동역학·간섭 시뮬레이션
+# CoWoS-L MIP 공정 (MI455X) — Blender 동역학·간섭 + HBMSimulator FEM warpage 연동
 
-HBM/GPU 실장 → Compression Mold → Back-grind → Carrier debond·Saw → SiP(기판) 실장을 Blender 5.x에서 3D 애니메이션으로 재현하고, 각 공정의 기구 간섭(collision)을 정량적으로 판정한다.
+공정 흐름은 아래와 같다. Blender 5.x로 3D 애니메이션을 만들고, 각 단계의 기구 간섭을 정량 판정한다.
+
+1. HBM·GPU·IOD·dummy를 한 개씩 실장한다.
+2. Mass reflow
+3. Compression mold
+4. Back-grind
+5. Carrier debond와 Saw
+6. SiP 기판 실장
+
+휨(warpage)은 **HBMSimulator v1.2.56의 FEM 해석 결과**(von Kármán 비선형 후처리 포함)를 그대로 가져와 쓴다.
 
 | 파일 | 내용 |
 |---|---|
-| `cowos_core.py` | 형상·동역학·간섭 계산 (numpy만 사용, bpy 없이 단독 실행 가능) |
-| `cowos_blender.py` | 해석을 실행하고 Blender 씬·키프레임·카메라를 만든 뒤 `.blend` 저장, 렌더링 |
-| `out/results.json` | 전체 수치 결과 (가정 파라미터 포함) |
-| `out/cowos_mip_process.blend` | Blender에서 열어 타임라인 재생 (1–647 frame) |
-| `out/0*_*.jpg` | 공정 단계별 3D 렌더 (Cycles) |
-| `out/cowos_mip_process.mp4` | 전체 공정 애니메이션 |
-| `out/cowos_clearance_plots.png` | 동역학 시간이력, MC 분포, collet 높이 window, grind 분포 |
+| `fem/fem_run.js` | HBMSimulator HTML을 headless Chromium(Playwright)에서 실행해 FEM 7개 case의 휨 필드를 추출한다. |
+| `fem/fem_mi455x.json` | 추출된 FEM 휨 필드(µm, 하면, 중앙 기준). |
+| `cowos_core.py` | 형상, 동역학, 간섭, 휨 연동 계산. numpy/scipy만 쓰며 bpy 없이 단독 실행된다. |
+| `cowos_blender.py` | 해석을 수행하고 Blender 씬 2개를 구성한 뒤 `.blend` 저장, 스틸·애니메이션을 렌더링한다. |
+| `out/results.json`, `out/timeline.json` | 전체 수치(가정값 포함)와 프레임별 공정 구간·캡션. |
+| `out/cowos_mip_process.blend` | `Wafer_process`(1–480 f), `Site_process`(1–2344 f) |
+| `out/0*_*.jpg` | 단계별 Cycles 렌더 |
+| `out/cowos_mip_process.mp4` | 전체 공정 애니메이션. 12 fps, 약 2분(v1 대비 약 3.6배 길다). |
+| `out/warp_maps.png` | FEM 휨 맵 6장 |
+| `out/cowos_clearance_plots.png` | 동역학, η별 간격 분포, 지표 대 (1−η), grind 분포 |
 
 ```bash
-blender -b -P cowos_blender.py -- --out out --stills --anim
+node fem/fem_run.js HBMSimulator_v1.2.56.html fem/fem_mi455x.json        # FEM 재추출 (선택)
 ```
 
 ```bash
-pip install bpy scipy matplotlib && python cowos_blender.py --out out --stills
+pip install bpy scipy matplotlib pillow
 ```
 
-## 1. 모델
+```bash
+python cowos_blender.py --out out --stills --anim
+```
 
-**형상**: HBMSimulator v1.2.56의 `SIP_PRESETS.b300` + `SIP_STACK_DEF` + MIP 웨이퍼 설정(scr 0.8, edge 3) + Micron HBM3E-12H(PKG 720 µm)를 그대로 썼다.
+## 1. 형상: HBMSimulator `SIP_PRESETS.mi455x`
 
 | 항목 | 값 |
 |---|---|
-| MIP (CoWoS-L) | 50 × 58 mm, RDL_BK 10 + EMC_LSI 60 + RDL_FR 20 = 90 µm, glass carrier 775 µm |
-| GPU ×2 | 26 × 28 × 750 µm, y = ±14.5 mm, gap 1.0 mm |
-| HBM ×8 | 11 × 11 × 720 µm, x = ±19.5 mm, y = ±8.25 / ±20.75 mm |
-| µbump | 40 µm, 모든 칩 공통 |
-| HBM–GPU / HBM–HBM 간격 | 1.0 / 1.5 mm |
-| Overmold | 최고 칩 위 100 µm (z_moldTop = 0.98 mm) |
-| Grind 목표 | min(HBM, GPU) = 720 µm 높이에서 평탄화, 추가로 5 µm 더 연삭(overgrind) |
-| 웨이퍼 | 300 mm, pitch 50.8 × 58.8 mm, 웨이퍼당 12 site |
-| SiP 기판 | 77.5 × 77.5 × 2.5 mm, C4 80 µm |
+| MIP (CoWoS-L) | 54 × 88 mm. 인터포저 90 µm, glass carrier 775 µm. 절단 후 54.5 × 88.5 mm |
+| GPU ×2 | 21 × 33 × 750 µm, y = ±17.3 mm |
+| IOD ×2 | 20 × 5 × 750 µm, y = ±37 mm |
+| HBM ×12 | 11 × 9 × 770 µm (12H), x = ±17 mm, y = ±5, ±15, ±25 mm |
+| Dummy ×4 | 11 × 9 × 750 µm, (±17, ±35) mm |
+| µbump / overmold / grind 목표 | 40 µm / 130 µm / mipT = 750 µm |
+| 웨이퍼 | 300 mm, 8 site. 160 die를 실장한다. |
+| SiP 기판 | 105 mm |
 
-**동역학**: 본딩 헤드는 두 자유도로 모델링했다.
+실장 순서는 GPU → IOD → dummy → HBM이다. 낮은 칩을 먼저 놓고, 같은 종류 안에서는 중앙에서 바깥으로 진행한다. 헤드는 site마다 20회 이동한다.
 
-- **XY 갠트리 서보**: 2차계, ωn = 2π·25 Hz, ζ = 0.7, 속도·가속도 feed-forward. min-jerk 궤적으로 120 mm를 0.2 s에 이동(최대 1.76 g).
-- **툴팁 구조모드**: ωs = 2π·60 Hz, ζs = 0.02. 갠트리 가속도로 가진된다.
-- **수직 운동식**: q̈ + 2ζsωs·q̇ + ωs²·q = −a_gantry
-- **Z 하강**: XY 정지 후 t_wait = 20 ms를 기다린 뒤 min-jerk 하강(60 ms), 이어서 2 mm/s 서치로 접촉한다.
-- **적분**: dt = 0.2 ms, semi-implicit Euler.
+## 2. FEM warpage 연동
 
-**간섭 판정**
+| 공정 | FEM case | T | 휨 (NL, µm) | 비고 |
+|---|---|---|---|---|
+| 실장 (carrier + 인터포저) | W1_attach | 25 °C | **3093** (선형 7007) | 원통형 분기: y-edge 5.4 mm, x-edge 0.2 mm |
+| Mold (칩 실장, EMC 전) | W2_chips | 175 °C | −91 | |
+| Grind (몰드 후) | W3_mold | 25 °C | 2050 | |
+| Debond → Saw | W5_debond | 25 °C | **−4305** (cry) | |
+| MIP pick | M1_mip | 25 °C | −1050 (선형) | |
+| C4 reflow | M1_mip | 250 °C | +254 | |
+| SiP 접합 후 | S1_sip | 25 / 250 °C | −786 / +46 | 실측 −351 / +120 |
 
-- **SAT 간격 계산**: 움직이는 조립체(die + collet + head body)와 이미 실장된 칩을 OBB로 두고 분리축정리(15축)로 부호 있는 간격을 구한다. 양수는 간격, 음수는 관통 깊이다.
-- **BVH 교차검증**: Blender `mathutils.BVHTree.overlap`로 메시 수준 교차를 따로 확인한다.
-- **음성대조**: collet 높이를 10 µm로 줄이면 GPU→HBM 순서에서 8건 모두 SAT와 BVH가 함께 충돌을 잡는다. HBM→GPU 순서에서는 0건이다. 두 방법의 판정은 모든 경우 일치했다.
+**척 평탄화 모델**: 자유 휨 w(x,y)가 척(진공·porous chuck·tape)에 눌려 비율 η만큼 펴지고, 남는 휨은 아래와 같다고 둔다.
 
-**Monte-Carlo (N = 20,000, 1σ)**: XY 2 µm, θ 0.005°, 툴 tilt 0.01°, HBM 두께 3.3 µm, GPU 두께 1.7 µm, bump 1 µm. 여기에 동역학 잔류진동 오프셋을 더했다.
+w_res = (1 − η)·w
 
-> 장비·산포 값(본딩 헤드 치수, 서보 대역폭, σ, 블레이드 폭, 캡 keep-out 등)은 **가정값(ASSUMED)**이다. `cowos_core.P`에서 바꿔 다시 실행할 수 있다.
+η는 장비에 따라 다르므로, 판정 기준별로 **필요한 η\***를 역산했다.
 
-## 2. 결과 요약
-
-| 공정 | 판정 항목 | 최소 간격 (worst) | 충돌확률 |
+| 판정 | 자유 상태 (η = 0) | 기준 | η\* |
 |---|---|---|---|
-| GPU 실장 | head body ↔ 기실장 GPU (수직) | 481 µm | 0 |
-| HBM 실장 | head body ↔ GPU (오버행 2 mm > gap 1 mm, 수직) | **451 µm** | 0 |
-| HBM 실장 | die ↔ GPU (수평) | 986 µm | 0 |
-| HBM 실장 | head body ↔ 인접 HBM | 478 µm | 0 |
-| Mold | release film ↔ 칩 상면 (bow 40 µm) | 54 µm (GPU) | 0 |
-| Back-grind | HBM 상면 미노출 (EMC 잔류) | −13 µm | **9.2 %** |
-| Saw | kerf ↔ HBM 외곽 (chipping 20 µm 포함) | 212 µm | 0 |
-| Saw | flange ↔ MIP (blade exposure 1.2 mm, 절삭깊이 0.875 mm) | 325 µm | 0 |
-| SiP 실장 | MIP ↔ DSC 캡 (수평) / head body ↔ 캡 (수직) | 1.22 mm / 1.38 mm | 0 |
+| 실장: footprint 내 비평탄도 | 1900 µm (W1, die footprint 내 최대) | ≤ 10 µm (µbump coplanarity) | **0.9947** = 1 − 10/1900 |
+| 실장: head body ↔ 인접 칩 | 373 µm (평탄 477 µm) | ≥ 0 | 0 (휨이 있어도 충돌 없음) |
+| Mold: release film ↔ 칩 상면 | −26 µm (175 °C, span 146 µm) | ≥ 0 | **0.18** = 26/146 |
+| Saw: kerf 위치 들림 | 5842 µm (W5) | < tape 절입 30 µm | **0.9949** = 1 − 30/5842 |
+| Grind: 미노출 확률 (overgrind 8 µm) | 50 % | < 1e-3 | **0.9927** |
 
-### 해석
+- **실장**: 휨은 *충돌*이 아니라 *접합 품질*을 좌우한다.
+  - W1 자유 휨에서 다이가 놓이는 면의 기울기는 3.8°이고, 비평탄도는 1.9 mm에 이른다.
+  - 진공척이 99.5 % 이상 평탄화하지 못하면 µbump 비접합(non-wet)이 생긴다.
+- **Saw**: 가장 엄격한 조건이다(η\* = 0.9949).
+  - debond 후 웨이퍼는 −4.3 mm로 cry 형태가 된다.
+  - 링 프레임 tape의 장력과 진공으로 99.5 %를 눌러야 blade가 tape까지 균일하게 절입한다.
 
-**1) 실장 시 기구 간섭은 없다.** 가장 좁은 곳은 HBM 본딩 시 head body가 GPU 위로 넘어가는 부분이다(head body는 다이보다 각 변 2 mm 크고, HBM–GPU 간격은 1 mm). 이때 수직 간격은 다음과 같다.
+## 3. 기구 간섭 (평탄, MC N = 20,000)
 
-c = (t_HBM + h_collet) − t_GPU = (720 + 500) − 750 = 470 µm
+| 공정 | 판정 | 최소 간격 | P(충돌) |
+|---|---|---|---|
+| GPU 실장 | head body ↔ GPU | 480 µm | 0 |
+| IOD 실장 | die ↔ GPU (gap 0.7 mm) | 685 µm | 0 |
+| HBM 실장 | head body ↔ GPU (오버행) | 500 µm | 0 |
+| HBM 실장 | head body ↔ 인접 HBM | **477 µm** | 0 |
+| Saw | kerf ↔ HBM/IOD 외곽 | 4.71 mm | 0 |
+| Saw | flange ↔ MIP | 295 µm | 0 |
+| SiP 실장 | MIP ↔ DSC 캡 (수평) / head body ↔ 캡 | 1.21 / 1.41 mm | 0 |
 
-3σ 두께 산포(10 + 5 µm)와 tilt(0.03° × 16 mm = 8 µm)를 빼면 약 451 µm가 남는다. 충돌 임계 collet 높이는 아래와 같다(그림 c).
+**HBM 실장 시 head body 수직 간격**: head body는 다이보다 각 변이 2 mm 크고, HBM–GPU 간격은 1 mm이므로 body가 GPU 위로 넘어간다. collet 높이 h_tip = 500 µm로 계산하면 다음과 같다.
 
-| 실장 순서 | HBM3E 720 µm | HBM4 775 µm |
+c = (t_HBM + h_tip) − t_GPU = (770 + 500) − 750 = 520 µm
+
+여기서 두께 3σ 합 (3×3.3 + 3×1.7 = 15 µm)과 tilt (3×0.01° × 11 mm ≈ 6 µm)를 빼면 약 500 µm가 남는다.
+
+**HBM ↔ HBM**: 같은 높이의 칩끼리라 아래와 같이 가장 좁다.
+
+c = 500 − 3σ(10 + 10) − tilt ≈ 477 µm
+
+**충돌 임계 collet 높이**(sweep)
+
+| 실장 순서 | HBM 720 | HBM 770 (MI455X) |
 |---|---|---|
-| GPU→HBM | **50 µm** | 25 µm |
-| HBM→GPU | 25 µm | 50 µm |
+| 얇은 칩 먼저 | 50 µm | 25 µm |
+| HBM 먼저 | 25 µm | 45 µm |
 
-- **결론**: 더 낮은 칩을 먼저 실장해야 여유가 커진다. HBM3E(720 µm)에서는 HBM을 먼저 실장하는 쪽이 유리하다.
-- **설계 여유**: collet 높이 500 µm는 임계값의 10배로 충분하다.
-- **수평 간격**: 수평 die–die 임계 gap은 20 µm(3σ)에 불과해 1 mm 설계에서는 문제가 되지 않는다.
+**BVH 교차검증**(`mathutils.BVHTree.overlap`)
 
-**2) 동역학 결과는 충돌이 아니라 정밀도 문제다.** 이동 중 툴팁의 진동 진폭은 134 µm지만, 접촉 시점의 잔류 진동은 4.9 µm로, 가정한 배치 산포(σ 2 µm)보다 크다. ζs = 0.02, 60 Hz 모드의 감쇠 시정수는 다음과 같다.
+- **공칭**: 0건.
+- **음성대조** (collet 10 µm, HBM 먼저 실장): 20건. GPU, dummy를 놓을 때 head body가 HBM에 걸린다. SAT 판정과 일치한다.
 
-τ = 1/(ζs·ωs) = 1/(0.02 × 377) = 133 ms
+**동역학**: 갠트리는 25 Hz, ζ = 0.7, 툴팁 모드는 60 Hz, ζ = 0.02로 모델링했다. 결과는 최대 1.91 g, 이동 중 툴팁 진동 145 µm, 접촉 시 잔류 진동 5.3 µm다. 잔류 진동은 충돌 원인이 아니라 배치 정밀도 문제다(σ_xy 2 µm보다 크다).
 
-| t_wait | 접촉 시 잔류 진동 | cycle |
+## 4. Back-grind: overgrind 산출
+
+GPU·IOD·dummy는 750 µm로 grind 목표 높이(mipT)와 같다. HBM은 770 µm이므로 20 µm 이상 연삭되어 항상 노출된다. 문제는 750 µm 칩이다. 칩 상면의 산포를 다음 세 요인으로 합성했다.
+
+- 두께 1.7 µm
+- bump 1.0 µm
+- grind 1.5 µm
+
+σ_tot = √(1.7² + 1.0² + 1.5²) = 2.48 µm
+
+- overgrind 5 µm일 때: z = 5/2.48 = 2.02, P(미노출) = Φ(−2.02) ≈ **2.2 %** (MC 2.17 %)
+- P < 1e-3이 되려면: og ≥ 3.09 × 2.48 = 7.7 → **8 µm** (MC 0.08 %)
+
+이때 HBM top-die Si는 공칭 28 µm(산포 포함 10–47 µm) 연삭된다. 척 평탄도가 부족하면(η = 0.99) GPU 미노출이 11 %까지 올라간다. 그래서 grind에서도 η ≥ 0.993이 필요하다.
+
+## 5. SiP 실장
+
+**Pick (25 °C)**: MIP 단품의 휨은 −1050 µm(cry)이다. 평탄한 collet에는 중앙만 닿는다.
+- 가장자리가 1.05 mm 처지지만, 캡 상면까지 여유가 1.41 mm라 통과한다.
+
+**C4 reflow (250 °C)**: MIP 휨은 +254 µm(smile)로 바뀐다.
+- 평탄한 기판을 가정하면 C4 gap은 최대 254 µm다.
+- 허용 25 µm를 넘는 위치가 82 %에 달한다.
+- 실제로는 기판의 동시 휨과 C4 붕괴가 이를 상당 부분 상쇄한다. 이 모델은 기판 휨을 포함하지 않는다.
+
+**접합 후 FEM과 실측 비교**
+
+| 온도 | FEM | 실측 |
 |---|---|---|
-| 0 ms | 3.2 µm | 310 ms |
-| 20 ms | 4.9 µm | 330 ms |
-| 50 ms | 2.2 µm | 360 ms |
-| 100 ms | 1.6 µm | 410 ms |
+| 25 °C | −786 µm | −351 µm |
+| 250 °C | +46 µm | +120 µm |
 
-잔류 진동은 t_wait에 단조롭게 줄지 않는다. 접촉 시점의 진동 위상에 따라 달라지기 때문이다. 대책은 input shaping이나 구조 감쇠 강화다.
+부호와 경향은 맞지만 크기는 2.2배 차이가 난다. 25 °C에서 과대평가하는 원인으로 underfill, 기판 CTE, 소성(크리프) 이완이 빠진 점을 추정한다.
 
-**3) Back-grind는 실제로 위험한 항목이다.** 목표 높이가 공칭 HBM 상면보다 5 µm 아래라서, HBM 두께 산포(3σ = 10 µm)를 고려하면 9.2 %의 HBM 위에 EMC가 남는다. 이는 방열 경로가 막히는 불량이다. 미노출 확률을 1e-4 이하로 낮추는 데 필요한 overgrind는 다음과 같다.
+## 6. 가정 (ASSUMED, `cowos_core.P`)
 
-overgrind ≥ z(1e-4)·σ_tot = 3.72 × √(3.3² + 1.0² + 1.5²) = 3.72 × 3.76 = **14 µm**
+| 분류 | 가정값 |
+|---|---|
+| 툴 형상 | collet 높이 500 µm, head body 오버행 2 mm |
+| 산포 (1σ) | σ_xy 2 µm, θ 0.005°, tilt 0.01°, HBM 두께 3.3 µm, Si 두께 1.7 µm, grind 1.5 µm |
+| Saw | blade 300 µm, exposure 1.2 mm, tape 절입 30 µm |
+| 공차 | µbump coplanarity 10 µm, C4 허용 gap 25 µm |
+| 기타 | DSC keep-out 1.5 mm |
 
-이 경우 HBM Top-Die Si는 최대 약 30 µm 깎인다. GPU는 계획대로 35 ± 4 µm 연삭된다.
+- 휨 그림은 FEM 값을 확대해 표시했다(웨이퍼 ×3, MIP ×5).
+- 판정은 모두 실제 크기로 계산했다.
 
-**4) Saw: 레이아웃상 HBM 외곽이 MIP 경계와 일치한다.** hbmX + w/2 = 19.5 + 5.5 = 25.0 mm = MIP 반폭이므로 keep-out이 0이다.
-- **현재 가정에서는 통과**: scribe 0.8 mm, blade 0.3 mm일 때 kerf까지 230 µm가 남아 통과한다.
-- **판정 반전 조건**: MIP 50 mm를 *절단 후 외형*으로 해석하거나 blade가 0.76 mm 이상이면 kerf가 HBM을 침범한다.
-- **권고**: hbmX ≤ 19.3 mm, 즉 keep-out 0.2 mm 이상을 확보한다.
+## 7. 한계
 
-## 3. 한계
-
-- Bullet(Blender Rigid Body)은 collision margin(기본 40 µm)이 µbump 높이와 같은 크기여서 µm 단위 간격을 판정하는 데 의미가 없다. 그래서 강체 접촉은 SAT/BVH로 직접 계산했다.
-- EMC 유동에 의한 die shift, reflow 시 self-alignment, 웨이퍼·MIP warpage의 열-기계 연성은 이번 범위에서 다루지 않았다. Warpage는 HBMSimulator FEM 결과를 bow로 넣어 연동할 수 있다.
+- **척 평탄화 모델**: 강성 기반 접촉 해석이 아니라 (1−η) 선형 축소로 근사했다.
+- **기판 휨**: SiP reflow에서 기판 휨은 S1(접합 후) 결과만 표시하고, pick·reflow 판정에서는 기판을 평탄하다고 가정했다.
+- **다루지 않은 현상**: EMC 유동에 의한 die shift, reflow 시 self-alignment.
+- **Blender 물리**: Bullet 강체 물리는 collision margin(약 40 µm)이 판정할 간격과 같은 크기라 쓰지 않았다. 대신 SAT와 BVH로 직접 계산했다.
