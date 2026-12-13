@@ -16,8 +16,9 @@
 | `.claude/skills/hbm-quiz/SKILL.md` | 문항집 작업 규칙·완료 게이트·EA/DA 역할. **hbm_quiz 작업 전에 반드시 읽는다** |
 | `scripts/verify_report_html.py` | 메일 HTML 발송 전 검증기. 예약 작업(모닝 리서치 브리프)이 master 의 raw URL 로 받아 쓴다 — **경로를 옮기거나 지우지 않는다** |
 | `.claude/settings.json` | 예약 작업용 권한 (Gmail 발송) |
+| `kospi/` | **보관 전용.** 중단된 KOSPI 리포트 작업(키움 수집기·규격 문서·리포트 산출물). 요청이 없으면 수정하지 않는다 |
 
-KOSPI 리포트(키움 수집기·회차별 규격·리포트 산출물)는 2026-12 에 저장소에서 제거됐다. 이력은 git 에 남아 있다.
+KOSPI 리포트 작업은 2026-12 에 중단돼 `kospi/` 로 옮겨 보관했다. 그 안의 경로 표기는 `kospi/` 기준이다.
 
 ## hbm_quiz 빠른 참조
 
